@@ -1,0 +1,79 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    FILE *arqCli, *arqRec;
+
+    int cod_cli, cod_encontrado, num_doc;
+    float valor_doc;
+    char nome[50], endereco[100], fone[20];
+    char data_emissao[15], data_vencimento[15];
+    char resp;
+    int encontrou;
+
+    do {
+        encontrou = 0;
+
+        printf("\nCadastro de Recebimentos\n");
+
+        printf("Codigo do cliente: ");
+        scanf("%d", &cod_cli);
+
+        arqCli = fopen("Clientes.txt", "r");
+
+        if (arqCli == NULL) {
+            printf("\nErro ao abrir o arquivo de clientes");
+            return 1;
+        }
+
+        while (fscanf(arqCli, "%d, %49[^,], %99[^,], %19[^\n]\n",
+            &cod_encontrado, nome, endereco, fone) == 4) {
+                if (cod_cli == cod_encontrado) {
+                    encontrou = 1;
+                }
+            }
+        }
+
+        fclose(arqCli);
+
+        if (encontrou == 1) {
+            printf("\nCliente cadastrado\n");
+
+            printf("\nNumero do documento:\n");
+            scanf("%d", &num_doc);
+
+            printf("Valor do documento:\n");
+            scanf("%f", &valor_doc);
+
+            printf("Data de emissao:\n");
+            scanf(" %s", data_emissao);
+
+            printf("Data de vencimento:\n");
+            scanf(" %s", data_vencimento);
+
+            arqRec = fopen("Recebimentos.txt", "a");
+
+            if (arqRec == NULL) {
+                printf("\nErro ao abrir o arquivo de recebimentos");
+                return 1;
+            }
+
+            fprintf(arqRec, "%d, %.2f, %s, %s, %d\n",
+                    num_doc, valor_doc, data_emissao,
+                    data_vencimento, cod_cli);
+
+            fclose(arqRec);
+
+            printf("\nRecebimento cadastrado com sucesso");
+        } else {
+            printf("\nCliente nao cadastrado");
+            printf("\nNao foi possivel concluir o recebimento");
+        }
+
+        printf("\n\nDeseja cadastrar outro recebimento? (s/n): ");
+        scanf(" %s", &resp);
+
+    } while (resp == 's' || resp == 'n');
+
+    return 0;
+}
